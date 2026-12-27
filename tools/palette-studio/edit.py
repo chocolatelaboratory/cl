@@ -1,4 +1,4 @@
-# usage (in clip dir): python3 ../edit.py OUTNAME ["line one\nline two"]
+# usage (in clip dir): python3 ../edit.py OUTNAME ["line one\nline two"]   (pass "" for no text, silent)
 import json, os, sys, subprocess, glob, numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 SK=glob.glob('/root/.claude/plugins/synced/*/minimal-motion-quotes*/skills/minimal-motion-quotes')[0]
@@ -24,6 +24,7 @@ def frost(img):
     a=a*0.55+38; g=np.linspace(1,0,a.shape[0])[:,None,None]**2*22
     img.paste(Image.fromarray(np.clip(a+g+GR,0,255).astype(np.uint8)),(x0,y0),MASK); img.paste(OV,(0,0),OV)
 def banner(img,t):
+    if not TXT: return
     a=min(1,max(0,(t-TS)/0.25),max(0,(TE-t)/0.25))
     if a<=0: return
     a=a*a*(3-2*a); base=img.copy(); frost(img); d=ImageDraw.Draw(img)
@@ -52,7 +53,8 @@ last=get(len(raw)-1)
 for k in range(NX):
     t=(k+1)/NX; t=t*t*(3-2*t); Image.blend(last,first,t).save('v3/%05d.jpg'%(len(raw)+k),quality=93)
 dur=(len(raw)+NX)/FPS; st,txt=C[0]
-subprocess.run(['python3',SK+'/scripts/text_ticks.py',f'{dur:.3f}','ticks.wav',f'{st:.3f},{st+CPS*len(txt):.3f},{txt}'],check=True)
+if TXT: subprocess.run(['python3',SK+'/scripts/text_ticks.py',f'{dur:.3f}','ticks.wav',f'{st:.3f},{st+CPS*len(txt):.3f},{txt}'],check=True)
 os.makedirs('/home/user/cl/videos',exist_ok=True)
-subprocess.run(['ffmpeg','-y','-loglevel','error','-framerate',str(FPS),'-i','v3/%05d.jpg','-i','ticks.wav','-map','0:v','-map','1:a','-c:v','libx264','-preset','slow','-crf','16','-pix_fmt','yuv420p','-vf','scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2','-c:a','aac','-b:a','192k','-shortest','-movflags','+faststart','/home/user/cl/videos/'+OUTNAME],check=True)
+AUD=['-i','ticks.wav'] if TXT else ['-f','lavfi','-t',f'{dur:.3f}','-i','anullsrc=r=48000:cl=stereo']
+subprocess.run(['ffmpeg','-y','-loglevel','error','-framerate',str(FPS),'-i','v3/%05d.jpg']+AUD+['-map','0:v','-map','1:a','-c:v','libx264','-preset','slow','-crf','16','-pix_fmt','yuv420p','-vf','scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2','-c:a','aac','-b:a','192k','-shortest','-movflags','+faststart','/home/user/cl/videos/'+OUTNAME],check=True)
 print('sec',dur)

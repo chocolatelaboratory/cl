@@ -7,7 +7,7 @@ These are the scripts for the approved video format. Follow these steps for each
    - `fx,fy` are positions on the photo, as fractions of its width and height.
    - Each tap must land on a different color, not on an outline.
 3. Run the same command without `preview` to record. Then run `python3 ../ramp.py` to speed-ramp the recording.
-4. Run `python3 ../edit.py palette-studio-NAME.mp4 ["line one\nline two"]` to build the final clip in `videos/`.
+4. Run `python3 ../edit.py palette-studio-NAME.mp4 ["line one\nline two"]` to build the final clip in `videos/`. Pass `""` for a version with no text (silent).
 
 ## Order
 The coloring page is shown first. Then the Match screen, the 3 taps, a scroll to the palette, and the Markers screen. The clip fades back to the coloring page so it loops.
