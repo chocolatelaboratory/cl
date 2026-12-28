@@ -23,3 +23,6 @@ The coloring page is shown first. Then the Match screen, the 3 taps, a scroll to
 - Chromium at `/opt/pw-browsers/chromium`
 - The keyboard sounds come from the minimal-motion-quotes skill's `text_ticks.py`.
 - The unlock code `LV-FBFF8EDD` is in `rec.py`.
+
+## Screenshots for slideshows
+Inside a clip folder, run `python3 ../shots.py "fx,fy;fx,fy;..."`. It saves plain 9:16 app screenshots (1170x2079) in `shots/`: one per tap, plus the match, palette, blends, markers and ideas screens.
