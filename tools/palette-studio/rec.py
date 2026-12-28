@@ -9,7 +9,7 @@ TAP="""window.__tap=(()=>{let d;function el(){if(!d){d=document.createElement('d
 return{show(x,y){const e=el();e.style.transition='none';e.style.left=x+'px';e.style.top=y+'px';e.style.opacity=0;e.style.transform='scale(1.25)';e.offsetWidth;e.style.transition='opacity .25s ease-out,transform .25s ease-out';e.style.opacity=1;e.style.transform='scale(1)'},
 press(){const e=el();e.style.transition='transform .14s,background .14s';e.style.transform='scale(.82)';e.style.background='rgba(200,200,200,.6)'},
 release(){const e=el();e.style.transition='opacity .65s ease-out,transform .65s ease-out';e.style.transform='scale(1.5)';e.style.opacity=0;e.style.background='rgba(255,255,255,.45)'}}})();"""
-SETS=['h216','h168','h48','h104','oa200','oa120']
+SETS=['h320','oa320','h104','h48','hbasic48','hpastel48','hpastel48b','hskin36','hcoco48','hyix48','hjade48','oa120','k24','k60i','k60l','k24b','k60p','ak120','h216','h168','h120','oa200']
 speeds=[]; name='raw'; os.makedirs(name,exist_ok=True)
 for f in os.listdir(name): os.remove(os.path.join(name,f))
 def setup(pg):
@@ -27,9 +27,9 @@ def setup(pg):
         for _ in range(10):
             on=pg.evaluate(f"(()=>{{const e=document.querySelector('[data-id={s}]');return e.classList.contains('on')||e.getAttribute('aria-pressed')==='true'||e.classList.contains('active')||e.classList.contains('owned')}})()")
             if on: break
-            before=pg.evaluate("(localStorage.getItem('ohuhuPaletteStudio_v1')||'').length")
+
             pg.evaluate(f"document.querySelector('[data-id={s}]').click()"); pg.wait_for_timeout(900)
-            if pg.evaluate("(localStorage.getItem('ohuhuPaletteStudio_v1')||'').length")>before+200: break
+
     pg.wait_for_timeout(7000)
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path=CH)
