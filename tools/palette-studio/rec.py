@@ -15,7 +15,7 @@ for f in os.listdir(name): os.remove(os.path.join(name,f))
 def setup(pg):
     pg.goto(URL); pg.wait_for_timeout(7000)
     try:
-        pg.locator('.lv-lic input').first.fill('LV-FBFF8EDD',timeout=6000)
+        pg.locator('.lv-lic input').first.fill(__import__('os').environ['PALETTE_CODE'],timeout=6000)
         pg.locator('.lv-lic').get_by_text('Unlock').first.click(); pg.wait_for_timeout(4000)
     except Exception: print('nolic')
     for s in ['.lv-an-ok','text=I already have it']:
