@@ -9,7 +9,7 @@ TAP="""window.__tap=(()=>{let d;function el(){if(!d){d=document.createElement('d
 return{show(x,y){const e=el();e.style.transition='none';e.style.left=x+'px';e.style.top=y+'px';e.style.opacity=0;e.style.transform='scale(1.25)';e.offsetWidth;e.style.transition='opacity .25s ease-out,transform .25s ease-out';e.style.opacity=1;e.style.transform='scale(1)'},
 press(){const e=el();e.style.transition='transform .14s,background .14s';e.style.transform='scale(.82)';e.style.background='rgba(200,200,200,.6)'},
 release(){const e=el();e.style.transition='opacity .65s ease-out,transform .65s ease-out';e.style.transform='scale(1.5)';e.style.opacity=0;e.style.background='rgba(255,255,255,.45)'}}})();"""
-SETS=['h320','oa320','h104','h48','hbasic48','hpastel48','hpastel48b','hskin36','hcoco48','hyix48','hjade48','oa120','k24','k60i','k60l','k24b','k60p','ak120','h216','h168','h120','oa200']
+SETS=['h320','oa320','h104','h48','hbasic48','hpastel48','hpastel48b','hskin36','hcoco48','hyix48','hjade48','oa120','k24','k60i','k60l','k24b','k60p','h216','h168','h120','oa200']
 speeds=[]; name='raw'; os.makedirs(name,exist_ok=True)
 for f in os.listdir(name): os.remove(os.path.join(name,f))
 def setup(pg):
@@ -22,15 +22,19 @@ def setup(pg):
         try: pg.locator(s).first.click(timeout=8000); pg.wait_for_timeout(800)
         except Exception: print('skip',s)
     pg.goto(URL+'?view=markers'); pg.wait_for_timeout(2500)
-    for s in SETS:
-        if pg.evaluate(f"!!document.querySelector('[data-id={s}]')")==False: print('noset',s); continue
-        for _ in range(10):
-            on=pg.evaluate(f"(()=>{{const e=document.querySelector('[data-id={s}]');return e.classList.contains('on')||e.getAttribute('aria-pressed')==='true'||e.classList.contains('active')||e.classList.contains('owned')}})()")
-            if on: break
-
-            pg.evaluate(f"document.querySelector('[data-id={s}]').click()"); pg.wait_for_timeout(900)
-
-    pg.wait_for_timeout(7000)
+    ON="s=>document.querySelector(`[data-id=${s}]`).classList.contains('on')"
+    for _ in range(4):   # tick what's off, then re-check: ticking an already-on set would REMOVE its markers
+        off=[s for s in SETS if not pg.evaluate(ON,s)]
+        if not off: break
+        for s in off:
+            if pg.evaluate(ON,s): continue
+            pg.evaluate("s=>document.querySelector(`[data-id=${s}]`).click()",s)
+            try: pg.wait_for_function(ON,arg=s,timeout=4000)
+            except Exception: print('slow',s)
+        pg.wait_for_timeout(1200)
+    off=[s for s in SETS if not pg.evaluate(ON,s)]
+    if off: raise SystemExit(f'sets not ticked: {off}')
+    pg.wait_for_timeout(2500)
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path=CH)
     ctx=b.new_context(viewport={'width':390,'height':693},device_scale_factor=3,is_mobile=True,has_touch=True)

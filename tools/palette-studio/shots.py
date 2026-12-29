@@ -9,9 +9,13 @@ os.makedirs('shots',exist_ok=True)
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/opt/pw-browsers/chromium')
     pg=b.new_context(viewport={'width':390,'height':693},device_scale_factor=3,is_mobile=True,has_touch=True).new_page(); setup(pg)
+    # switch off the app's holiday touches (its own Settings button) so the robin doesn't cover codes
+    pg.evaluate("(()=>{const b=document.querySelector('#hx-set button');if(b&&b.textContent=='Turn off')b.click()})()")
     snap=lambda n:(pg.wait_for_timeout(1500),pg.screenshot(path=f'shots/{n}.png'))
     def nav(v): pg.locator(f'.bottom-nav [data-view={v}]').first.click(); pg.wait_for_timeout(2500); pg.evaluate('window.scrollTo(0,0)')
     pg.goto(URL+'?view=markers'); pg.wait_for_timeout(4000); snap('markers')
+    y=pg.evaluate("(()=>{const e=document.querySelector('[data-id=hcoco48]');return e.getBoundingClientRect().top+scrollY-6})()")
+    pg.evaluate(f'window.scrollTo(0,{y})'); snap('sets')
     print([l for l in pg.evaluate('document.body.innerText').split('\n') if l.strip()][:60])
     pg.goto(URL+'?view=home'); pg.wait_for_timeout(3000)
     with pg.expect_file_chooser() as fc: pg.locator('[data-action=pick-photo]').last.click()
