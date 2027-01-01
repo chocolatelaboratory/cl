@@ -24,7 +24,7 @@ with sync_playwright() as p:
         pg.evaluate('window.scrollTo(0,95)'); pg.wait_for_timeout(300)
         cr=pg.locator('.photo-card canvas').bounding_box()
         pg.mouse.click(cr['x']+fx*cr['width'],cr['y']+fy*cr['height']); snap(f'tap{i}')
-    y=pg.evaluate("document.querySelector('#home-body > section:nth-child(2)').getBoundingClientRect().top+scrollY-16")
+    y=pg.evaluate("document.querySelector('#home-body .pal-bar').closest('section').getBoundingClientRect().top+scrollY-16")
     pg.evaluate(f'window.scrollTo(0,{y})'); snap('palette')
     pg.evaluate(f'window.scrollTo(0,{y+480})'); snap('blends')
     for v in ['ideas']: nav(v); snap(v)
